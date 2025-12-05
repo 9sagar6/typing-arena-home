@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="sakura">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Typing Arena - Master Your Speed</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Lucide Icons (CDN) for lightweight, modern icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        /* =========================================
+           CSS VARIABLES & THEME SETUP
+           ========================================= */
+        :root {
+            /* Spacing & Layout (Constant across themes) */
+            --container-width: 1200px;
+            --header-height: 80px;
+            --border-radius: 20px;
+        }
+
+        /* 🌸 THEME 1: SAKURA (Default) */
+        [data-theme="sakura"] {
+            --bg-gradient-start: #fff0f5;
+            --bg-gradient-end: #ffe4e1;
+            --bg-accent: #f8e1e7;
+            --primary-accent: #db7093;
+            --primary-hover: #c71585;
+            --text-dark: #2d3436;
+            --text-light: #636e72;
+            --glass-bg: rgba(255, 255, 255, 0.45);
+            --glass-border: rgba(255, 255, 255, 0.6);
+            --glass-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.07);
+            --card-hover-shadow: 0 12px 40px 0 rgba(219, 112, 147, 0.25);
+            --orb-1-color: #ffc3a0;
+            --orb-2-color: #ffafbd;
+            --nav-bg: rgba(255, 255, 255, 0.8); /* For scrolled state */
+        }
+
+        /* 🌙 THEME 2: MIDNIGHT (Dark Mode) */
+        [data-theme="midnight"] {
+            --bg-gradient-start: #0f172a;
+            --bg-gradient-end: #1e293b;
+            --bg-accent: #020617;
+            --primary-accent: #818cf8; /* Indigo */
+            --primary-hover: #6366f1;
+            --text-dark: #f8fafc;
+            --text-light: #94a3b8;
+            --glass-bg: rgba(30, 41, 59, 0.4);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+            --card-hover-shadow: 0 12px 40px 0 rgba(99, 102, 241, 0.25);
+            --orb-1-color: #4f46e5;
+            --orb-2-color: #312e81;
+            --nav-bg: rgba(15, 23, 42, 0.8);
+        }
+
+        /* 🌊 THEME 3: OCEAN */
+        [data-theme="ocean"] {
+            --bg-gradient-start: #e0f2fe;
+            --bg-gradient-end: #bae6fd;
+            --bg-accent: #f0f9ff;
+            --primary-accent: #0284c7; /* Sky Blue */
+            --primary-hover: #0369a1;
+            --text-dark: #0c4a6e;
+            --text-light: #475569;
+            --glass-bg: rgba(255, 255, 255, 0.4);
+            --glass-border: rgba(255, 255, 255, 0.5);
+            --glass-shadow: 0 8px 32px 0 rgba(7, 89, 133, 0.1);
+            --card-hover-shadow: 0 12px 40px 0 rgba(2, 132, 199, 0.25);
+            --orb-1-color: #7dd3fc;
+            --orb-2-color: #38bdf8;
+            --nav-bg: rgba(224, 242, 254, 0.8);
+        }
+
+        /* 🌿 THEME 4: FOREST */
+        [data-theme="forest"] {
+            --bg-gradient-start: #f0fdf4;
+            --bg-gradient-end: #dcfce7;
+            --bg-accent: #ecfdf5;
+            --primary-accent: #16a34a; /* Green */
+            --primary-hover: #15803d;
+            --text-dark: #14532d;
+            --text-light: #52525b;
+            --glass-bg: rgba(255, 255, 255, 0.5);
+            --glass-border: rgba(255, 255, 255, 0.6);
+            --glass-shadow: 0 8px 32px 0 rgba(20, 83, 45, 0.08);
+            --card-hover-shadow: 0 12px 40px 0 rgba(22, 163, 74, 0.25);
+            --orb-1-color: #86efac;
+            --orb-2-color: #4ade80;
+            --nav-bg: rgba(240, 253, 244, 0.8);
+        }
+
+        /* =========================================
+           RESET & BASE STYLES
+           ========================================= */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: linear-gradient(135deg, var(--bg-gradient-start), var(--bg-gradient-end), var(--bg-accent));
+            background-size: 200% 200%;
+            animation: gradientBG 15s ease infinite;
+            color: var(--text-dark);
+            overflow-x: hidden;
+            line-height: 1.6;
+            transition: color 0.5s ease;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+            transition: all 0.2s ease;
+        }
+
+        ul {
+            list-style: none;
+        }
+
+        .container {
+            max-width: var(--container-width);
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* =========================================
+           BACKGROUND DECORATION (FLOATING ORBS)
+           ========================================= */
+        .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            z-index: -1;
+            opacity: 0.6;
+            transition: background 1s ease;
+        }
+        .orb-1 {
+            width: 400px;
+            height: 400px;
+            background: var(--orb-1-color);
+            top: -100px;
+            left: -100px;
+        }
+        .orb-2 {
+            width: 500px;
+            height: 500px;
+            background: var(--orb-2-color);
+            bottom: -100px;
+            right: -150px;
+        }
+
+        /* =========================================
+           NAVBAR (Restored Animation)
+           ========================================= */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: var(--header-height);
+            z-index: 1000;
+            transition: all 0.3s ease; /* Smooth transition for background/shadow */
+        }
+
+        /* Scrolled State Class (Added via JS) */
+        header.scrolled {
+            background: var(--nav-bg);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.05);
+            height: 70px; /* Slightly smaller on scroll */
+        }
+
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 100%;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary-accent);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .logo i {
+            stroke-width: 2.5px;
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 30px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 30px;
+        }
+
+        .nav-links a {
+            font-weight: 500;
+            color: var(--text-dark);
+            position: relative;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: -4px;
+            left: 0;
+            background-color: var(--primary-accent);
+            transition: width 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        .nav-links a:hover {
+            color: var(--primary-accent);
+        }
+
+        /* THEME SWITCHER */
+        .theme-switcher {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .theme-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--text-dark);
+            transition: color 0.3s;
+            display: flex;
+            align-items: center;
+        }
+
+        .theme-btn:hover {
+            color: var(--primary-accent);
+        }
+
+        .theme-dropdown {
+            position: absolute;
+            top: 150%;
+            right: 0;
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            padding: 15px;
+            border-radius: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            width: 160px;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-10px);
+            transition: all 0.2s ease;
+            box-shadow: var(--glass-shadow);
+        }
+
+        .theme-switcher:hover .theme-dropdown {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .theme-option {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 8px;
+            transition: background 0.2s;
+            color: var(--text-dark);
+            font-size: 0.9rem;
+        }
+
+        .theme-option:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .color-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        /* Mobile Menu */
+        .mobile-menu-btn {
+            display: none;
+            cursor: pointer;
+            color: var(--text-dark);
+        }
+
+        /* =========================================
+           HERO SECTION
+           ========================================= */
+        .hero {
+            height: 70vh; /* Slightly reduced height to bring cards up */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding-top: var(--header-height);
+            position: relative;
+        }
+
+        .hero-content {
+            max-width: 800px;
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        .hero h1 {
+            font-size: 4rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            background: -webkit-linear-gradient(45deg, var(--text-dark), var(--primary-accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            line-height: 1.1;
+            transition: all 0.5s ease;
+            display: inline-block;
+        }
+
+        /* Typewriter Cursor */
+        .type-cursor {
+            display: inline-block;
+            width: 3px;
+            height: 1em;
+            background-color: var(--primary-accent);
+            margin-left: 5px;
+            animation: blink 1s step-end infinite;
+            vertical-align: text-bottom;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        .hero p {
+            font-size: 1.25rem;
+            color: var(--text-light);
+            margin-bottom: 0;
+        }
+
+        /* =========================================
+           MODES GRID SECTION
+           ========================================= */
+        .modes-section {
+            /* ⚡ reduced top padding significantly as requested */
+            padding: 0 0 100px 0; 
+            position: relative;
+        }
+
+        .section-header {
+            text-align: center;
+            /* ⚡ reduced margin to bring title closer to cards */
+            margin-bottom: 30px; 
+        }
+        
+        .section-header h2 {
+            font-size: 2.5rem;
+            color: var(--text-dark);
+            margin-bottom: 5px;
+        }
+
+        .section-header p {
+            color: var(--text-light);
+        }
+
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+            perspective: 1000px;
+        }
+
+        .mode-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--border-radius);
+            padding: 40px 30px;
+            text-align: center;
+            cursor: pointer;
+            box-shadow: var(--glass-shadow);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            
+            /* 3D TRANSITION SETTINGS */
+            transform-style: preserve-3d;
+            /* ⚡ Default state has smooth transition for returning to normal */
+            transition: transform 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            will-change: transform;
+        }
+
+        /* ⚡ CRITICAL: When interacting, remove transition for instant response */
+        .mode-card.moving {
+            transition: none;
+        }
+
+        .mode-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: linear-gradient(135deg, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0) 100%);
+            z-index: -1;
+            opacity: 0;
+            transition: opacity 0.1s ease; /* Super fast shine */
+        }
+
+        .mode-card:hover {
+            box-shadow: var(--card-hover-shadow);
+            border-color: rgba(255, 255, 255, 0.5);
+            z-index: 10;
+        }
+
+        .mode-card:hover::before {
+            opacity: 1;
+        }
+
+        .card-icon {
+            font-size: 3rem;
+            color: var(--primary-accent);
+            margin-bottom: 20px;
+            background: rgba(255, 255, 255, 0.2);
+            width: 80px;
+            height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            transform: translateZ(20px); 
+        }
+
+        .mode-card:hover .card-icon {
+            background: rgba(255, 255, 255, 0.8);
+            transform: translateZ(50px) scale(1.1) rotate(5deg);
+        }
+
+        .mode-card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            color: var(--text-dark);
+            transform: translateZ(30px);
+        }
+
+        .mode-card p {
+            font-size: 0.95rem;
+            color: var(--text-light);
+            margin-bottom: 25px;
+            transform: translateZ(20px);
+        }
+
+        .card-link {
+            font-weight: 600;
+            color: var(--primary-accent);
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            transform: translateZ(30px);
+        }
+
+        .card-link i {
+            transition: transform 0.1s;
+        }
+
+        .mode-card:hover .card-link i {
+            transform: translateX(5px);
+        }
+
+        /* COMING SOON / PLACEHOLDER CARD STYLES */
+        .mode-card.coming-soon {
+            border: 2px dashed var(--glass-border);
+            background: rgba(255, 255, 255, 0.15);
+            cursor: default;
+        }
+
+        .mode-card.coming-soon:hover {
+            transform: translateY(-5px) !important;
+            border-color: var(--primary-accent);
+        }
+
+        .mode-card.coming-soon .card-icon {
+            color: var(--text-light);
+            background: transparent;
+            border: 1px dashed var(--glass-border);
+        }
+
+        /* =========================================
+           FOOTER
+           ========================================= */
+        footer {
+            background: var(--glass-bg);
+            backdrop-filter: blur(5px);
+            border-top: 1px solid var(--glass-border);
+            padding: 40px 0;
+            margin-top: 50px;
+            text-align: center;
+            color: var(--text-light);
+            font-size: 0.9rem;
+        }
+
+        .footer-credit {
+            font-weight: 600;
+            color: var(--primary-accent);
+        }
+
+        /* =========================================
+           ANIMATIONS
+           ========================================= */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .hidden-animate {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.5s ease-out;
+        }
+        
+        .show-animate {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* =========================================
+           RESPONSIVE DESIGN
+           ========================================= */
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2.8rem;
+            }
+
+            .mobile-menu-btn {
+                display: block;
+            }
+
+            .nav-links {
+                position: fixed;
+                top: var(--header-height);
+                left: 0;
+                width: 100%;
+                background: var(--glass-bg);
+                backdrop-filter: blur(15px);
+                flex-direction: column;
+                align-items: center;
+                padding: 30px 0;
+                gap: 20px;
+                transform: translateY(-150%);
+                transition: transform 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+                box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+                border-bottom: 1px solid var(--glass-border);
+            }
+
+            .nav-links.active {
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Background Orbs -->
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+
+    <!-- Navigation -->
+    <header id="navbar">
+        <div class="container nav-container">
+            <a href="#" class="logo">
+                <i data-lucide="keyboard"></i>
+                Typing Arena
+            </a>
+            
+            <div class="nav-right">
+                <nav class="nav-links" id="navLinks">
+                    <a href="#hero">Home</a>
+                    <a href="/play">Practice</a>
+                    <a href="/pvp">Multiplayer</a>
+                    <a href="/programmer">Dev Mode</a>
+                    <a href="/leaderboard">Rankings</a>
+                </nav>
+
+                <!-- Theme Switcher -->
+                <div class="theme-switcher">
+                    <button class="theme-btn" aria-label="Change Theme">
+                        <i data-lucide="palette"></i>
+                    </button>
+                    <div class="theme-dropdown">
+                        <div class="theme-option" onclick="setTheme('sakura')">
+                            <span class="color-dot" style="background: #db7093;"></span> Sakura
+                        </div>
+                        <div class="theme-option" onclick="setTheme('midnight')">
+                            <span class="color-dot" style="background: #0f172a;"></span> Midnight
+                        </div>
+                        <div class="theme-option" onclick="setTheme('ocean')">
+                            <span class="color-dot" style="background: #0284c7;"></span> Ocean
+                        </div>
+                        <div class="theme-option" onclick="setTheme('forest')">
+                            <span class="color-dot" style="background: #16a34a;"></span> Forest
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mobile-menu-btn" id="mobileMenuBtn">
+                    <i data-lucide="menu"></i>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero" id="hero">
+        <div class="container">
+            <div class="hero-content">
+                <h1>Unlock Your <br><span id="typewriter"></span><span class="type-cursor"></span></h1>
+                <p>
+                    Compete in real-time battles, master syntax in Programmer Mode, 
+                    and climb the global leaderboards in the most aesthetic typing arena.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Game Modes Section -->
+    <section class="modes-section" id="modes">
+        <div class="container">
+            <div class="section-header hidden-animate">
+                <h2>Choose Your Arena</h2>
+                <p>Designed for speed enthusiasts and developers alike.</p>
+            </div>
+
+            <div class="grid-container">
+                <!-- Single Player Card -->
+                <a href="/play" class="mode-card tilt-card hidden-animate" style="transition-delay: 50ms;">
+                    <div class="card-icon">
+                        <i data-lucide="zap"></i>
+                    </div>
+                    <h3>Single Player</h3>
+                    <p>Focus on raw speed and accuracy. Adaptive difficulty to help you break your personal best.</p>
+                    <span class="card-link">Play Solo <i data-lucide="arrow-right" size="16"></i></span>
+                </a>
+
+                <!-- PvP Card -->
+                <a href="/pvp" class="mode-card tilt-card hidden-animate" style="transition-delay: 100ms;">
+                    <div class="card-icon">
+                        <i data-lucide="swords"></i>
+                    </div>
+                    <h3>Multiplayer PvP</h3>
+                    <p>Challenge friends or random opponents in real-time. The fastest fingers win the glory.</p>
+                    <span class="card-link">Enter Arena <i data-lucide="arrow-right" size="16"></i></span>
+                </a>
+
+                <!-- Programmer Mode Card -->
+                <a href="/programmer" class="mode-card tilt-card hidden-animate" style="transition-delay: 150ms;">
+                    <div class="card-icon">
+                        <i data-lucide="code-2"></i>
+                    </div>
+                    <h3>Programmer Mode</h3>
+                    <p>Practice real code snippets. Python, JavaScript, C++, and more. Type code, not just words.</p>
+                    <span class="card-link">Start Coding <i data-lucide="arrow-right" size="16"></i></span>
+                </a>
+
+                <!-- Coming Soon -->
+                <div class="mode-card coming-soon hidden-animate" style="transition-delay: 200ms;">
+                    <div class="card-icon">
+                        <i data-lucide="plus"></i>
+                    </div>
+                    <h3>Coming Soon</h3>
+                    <p>New modes under construction. Stay tuned for updates!</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <!-- ⚡ Updated Footer with Signature -->
+            <p>&copy; 2025 Typing Arena. All rights reserved by ❄️Sagar Rathore❄️</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript logic -->
+    <script>
+        // Initialize Lucide Icons
+        lucide.createIcons();
+
+        // 1. Theme Logic
+        function setTheme(themeName) {
+            document.documentElement.setAttribute('data-theme', themeName);
+            localStorage.setItem('theme', themeName);
+        }
+
+        // Check for saved theme preference
+        const savedTheme = localStorage.getItem('theme') || 'sakura';
+        setTheme(savedTheme);
+
+        // 2. Navbar Scroll Logic (Restored)
+        const header = document.getElementById('navbar');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 20) {
+                header.classList.add('scrolled');
+            } else {
+                header.classList.remove('scrolled');
+            }
+        });
+
+        // 3. Mobile Menu Toggle
+        const menuBtn = document.getElementById('mobileMenuBtn');
+        const navLinks = document.getElementById('navLinks');
+        
+        menuBtn.addEventListener('click', () => {
+            navLinks.classList.toggle('active');
+        });
+
+        // 4. Scroll Animation Observer
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: "0px 0px -50px 0px"
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('show-animate');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.hidden-animate').forEach(el => observer.observe(el));
+
+        // 5. Typewriter Effect
+        const typeSpan = document.getElementById('typewriter');
+        const phrases = [
+            "True Typing Potential",
+            "Coding Mastery", 
+            "Competitive Spirit", 
+            "Lightning Speed"
+        ];
+        
+        let phraseIndex = 0;
+        let charIndex = 0;
+        let isDeleting = false;
+        let typeSpeed = 100;
+
+        function type() {
+            const currentPhrase = phrases[phraseIndex];
+            
+            if (isDeleting) {
+                typeSpan.textContent = currentPhrase.substring(0, charIndex - 1);
+                charIndex--;
+                typeSpeed = 50;
+            } else {
+                typeSpan.textContent = currentPhrase.substring(0, charIndex + 1);
+                charIndex++;
+                typeSpeed = 100;
+            }
+
+            if (!isDeleting && charIndex === currentPhrase.length) {
+                isDeleting = true;
+                typeSpeed = 2000;
+            } else if (isDeleting && charIndex === 0) {
+                isDeleting = false;
+                phraseIndex = (phraseIndex + 1) % phrases.length;
+                typeSpeed = 500;
+            }
+
+            setTimeout(type, typeSpeed);
+        }
+
+        // Start typing on load
+        document.addEventListener('DOMContentLoaded', type);
+
+        // 6. 3D Tilt Effect for Cards (OPTIMIZED FOR SPEED)
+        const cards = document.querySelectorAll('.tilt-card');
+
+        cards.forEach(card => {
+            card.addEventListener('mousemove', (e) => {
+                // ⚡ Add 'moving' class to disable CSS transition for 1:1 movement (no lag)
+                card.classList.add('moving');
+
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                
+                // Calculate center
+                const centerX = rect.width / 2;
+                const centerY = rect.height / 2;
+                
+                // Calculate rotation (Increased multiplier for more dramatic effect)
+                const rotateX = ((y - centerY) / centerY) * -15; 
+                const rotateY = ((x - centerX) / centerX) * 15;
+
+                // Apply transform instantly
+                card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.05, 1.05, 1.05)`;
+            });
+
+            card.addEventListener('mouseleave', () => {
+                // ⚡ Remove 'moving' class to re-enable CSS transition for smooth return
+                card.classList.remove('moving');
+                
+                // Reset position smoothly
+                card.style.transform = 'perspective(1000px) rotateX(0) rotateY(0) scale3d(1, 1, 1)';
+            });
+        });
+    </script>
+</body>
+</html>
